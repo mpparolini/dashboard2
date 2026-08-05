@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano de Ação · Grupo PSI · Painel Editável</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concrete:#E7E4DD; --surface:#FBFAF7; --raise:#FFFFFF;
+    --ink:#191B1E; --ink-2:#4A4D52; --ink-3:#7B7E84;
+    --hair:#D2CEC4; --hair-2:#BEB9AE;
+    --accent:#E2610C; --accent-deep:#B54B08;
+    --go:#1F7A3D; --go-soft:#E4EFE7;
+    --wait:#C6900A; --wait-soft:#F5EAD1;
+    --mid:#8A8D93; --mid-soft:#E8E6E1;
+    --idle:#C9C5BC;
+    --stop:#C13B2E; --stop-soft:#F7E1DD;
+    --shadow:0 1px 2px rgba(25,27,30,.05), 0 6px 20px rgba(25,27,30,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--concrete); color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:15px; line-height:1.5; letter-spacing:-.005em;
+    background-image:linear-gradient(180deg,#EBE8E2 0%,var(--concrete) 260px);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px 72px}
+
+  .mast{padding:28px 0 16px; border-bottom:2px solid var(--ink)}
+  .brandrow{display:flex; align-items:center; gap:13px; flex-wrap:wrap}
+  .tag-psi{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.14em;
+    background:var(--ink); color:#fff; padding:5px 11px 4px; border-radius:3px}
+  .kicker{font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:13px;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--ink-3)}
+  h1{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(30px,6vw,50px);
+    line-height:.96; margin:12px 0 6px}
+  h1 .accentword{color:var(--accent)}
+  .subline{color:var(--ink-2); font-size:14.5px; max-width:700px}
+
+  .editorbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px;
+    background:var(--surface); border:1px solid var(--hair); border-radius:10px; padding:10px 14px; box-shadow:var(--shadow)}
+  .editorbar label{font-size:12px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em}
+  .editorbar input{font:inherit; font-size:13.5px; padding:7px 11px; border-radius:7px;
+    border:1px solid var(--hair); background:var(--raise); color:var(--ink); outline:none; min-width:160px}
+  .editorbar input:focus{border-color:var(--accent)}
+  .savestate{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-3)}
+  .savestate.ok{color:var(--go)} .savestate.err{color:var(--stop)} .savestate.busy{color:var(--wait)}
+  .sharednote{font-size:11.5px; color:var(--ink-3); width:100%}
+  .banner{display:none; margin-top:10px; background:var(--wait-soft); border:1px solid #E3C878; color:#7a5a06;
+    border-radius:9px; padding:10px 14px; font-size:13px}
+  .banner.show{display:block}
+
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:11px; margin:18px 0 4px}
+  .kpi{background:var(--surface); border:1px solid var(--hair); border-radius:9px; padding:13px 14px 11px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--mid)}
+  .kpi.k-accent::before{background:var(--accent)}
+  .kpi.k-stop::before{background:var(--stop)}
+  .kpi.k-wait::before{background:var(--wait)}
+  .kpi.k-go::before{background:var(--go)}
+  .kpi .num{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:36px; line-height:.9}
+  .kpi .num small{font-size:18px; color:var(--ink-3); font-weight:600}
+  .kpi .lbl{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); margin-top:6px; font-weight:600}
+
+  .shead{display:flex; align-items:baseline; gap:12px; margin:32px 0 14px}
+  .shead .code{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--accent);
+    border:1px solid var(--accent); border-radius:4px; padding:2px 7px}
+  .shead h2{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:25px; margin:0}
+  .shead .note{font-size:12.5px; color:var(--ink-3); margin-left:auto}
+
+  .controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:24px 0 6px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{font-size:12.5px; font-weight:600; color:var(--ink-2); background:var(--surface);
+    border:1px solid var(--hair); padding:7px 13px; border-radius:20px; cursor:pointer; transition:.15s;
+    display:inline-flex; align-items:center; gap:7px; user-select:none}
+  .chip:hover{border-color:var(--hair-2)}
+  .chip .cdot{width:8px; height:8px; border-radius:50%; background:var(--ink)}
+  .chip[data-f="andamento"] .cdot{background:var(--wait)}
+  .chip[data-f="pendente"] .cdot{background:var(--stop)}
+  .chip[data-f="urgente"] .cdot{background:var(--stop)}
+  .chip[data-f="concluido"] .cdot{background:var(--go)}
+  .chip[data-f="diretoria"] .cdot{background:var(--accent)}
+  .chip[data-f="editado"] .cdot{background:var(--accent-deep)}
+  .chip.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .search{flex:1; min-width:200px; max-width:320px; margin-left:auto}
+  .search input{width:100%; font:inherit; font-size:13px; padding:8px 13px; border-radius:20px;
+    border:1px solid var(--hair); background:var(--surface); color:var(--ink); outline:none}
+  .search input:focus{border-color:var(--accent)}
+
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:15px; margin-top:12px}
+  .card{background:var(--surface); border:1px solid var(--hair); border-radius:12px; box-shadow:var(--shadow);
+    overflow:hidden; display:flex; flex-direction:column}
+  .card.dim{opacity:.38}
+  .chead{padding:15px 17px 13px; cursor:pointer}
+  .chead-top{display:flex; align-items:center; gap:10px}
+  .ccode{font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--accent-deep);
+    background:#F6E7D9; border-radius:4px; padding:3px 7px}
+  .ctitle{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px; line-height:1.02; flex:1}
+  .ccount{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-3)}
+  .cexp{color:var(--ink-3); font-size:18px; transition:transform .2s; line-height:1}
+  .card.open .cexp{transform:rotate(45deg)}
+
+  .gauge{display:flex; align-items:center; gap:12px; margin:12px 0 8px}
+  .gtrack{position:relative; flex:1; height:15px; background:#DFDCD4; border:1px solid var(--hair-2);
+    border-radius:4px; overflow:hidden}
+  .gfill{position:absolute; left:0; top:0; bottom:0; transition:width .6s cubic-bezier(.5,0,.2,1)}
+  .lvl-low .gfill{background:repeating-linear-gradient(90deg,#8b8e94 0 7px,#7a7d83 7px 14px)}
+  .lvl-mid .gfill{background:repeating-linear-gradient(90deg,#c6900a 0 7px,#b8850a 7px 14px)}
+  .lvl-high .gfill{background:repeating-linear-gradient(90deg,#249147 0 7px,#1f7a3d 7px 14px)}
+  .gtrack .tk{position:absolute; top:0; bottom:0; width:1px; background:rgba(25,27,30,.2)}
+  .gread{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:19px; min-width:52px; text-align:right}
+  .gread small{font-size:11px; color:var(--ink-3)}
+
+  .stack{display:flex; height:8px; border-radius:4px; overflow:hidden; background:#DFDCD4}
+  .stack span{display:block; height:100%}
+  .s-wait{background:var(--wait)} .s-mid{background:var(--mid)} .s-idle{background:var(--idle)} .s-stop{background:var(--stop)} .s-go{background:var(--go)}
+  .stackleg{display:flex; gap:12px; flex-wrap:wrap; margin-top:7px; font-size:11px; color:var(--ink-3)}
+  .stackleg i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px}
+
+  .actions{border-top:1px solid var(--hair); display:none; padding:4px 17px 10px}
+  .card.open .actions{display:block}
+  .arow{display:grid; grid-template-columns:34px 1fr 152px; gap:12px; align-items:start;
+    padding:12px 0; border-bottom:1px solid #EDEAE3}
+  .arow:last-child{border-bottom:none}
+  .arow.hide{display:none}
+  .aid{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--ink-3);
+    background:#DFDCD4; border-radius:5px; padding:3px 0; text-align:center}
+  .amid .at{font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.35}
+  .amid .hw{font-size:12px; color:var(--ink-2); margin-top:3px; line-height:1.4}
+  .amid .hw b{color:var(--ink-3); font-weight:600; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em}
+  .ameta{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:center}
+  .owner{font-size:11.5px; color:var(--ink-2); font-weight:600}
+  .obs{font-size:11.5px; color:var(--ink-3); font-style:italic; margin-top:4px}
+  .edited{font-size:10.5px; color:var(--accent-deep); margin-top:4px; font-weight:500}
+  .origem{font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--ink-3)}
+
+  .aedit{display:flex; flex-direction:column; gap:6px; align-items:stretch}
+  .aedit select,.aedit input{font:inherit; font-size:12px; padding:6px 8px; border-radius:7px;
+    border:1px solid var(--hair); background:var(--raise); color:var(--ink); outline:none; width:100%}
+  .aedit select:focus,.aedit input:focus{border-color:var(--accent)}
+  .aedit .flab{font-size:9.5px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:-3px}
+  select.sv-go{background:var(--go-soft); color:var(--go); font-weight:600; border-color:#BCD9C4}
+  select.sv-wait{background:var(--wait-soft); color:#8a6408; font-weight:600; border-color:#E3C878}
+  select.sv-mid{background:var(--mid-soft); color:#55585e; font-weight:600}
+  select.sv-idle{background:#EEECE6; color:#7b7e84; font-weight:600}
+  select.sv-stop{background:var(--stop-soft); color:var(--stop); font-weight:600; border-color:#E4A79F}
+
+  .people{background:var(--surface); border:1px solid var(--hair); border-radius:12px; box-shadow:var(--shadow);
+    padding:16px 18px 14px; margin-top:14px}
+  .prow{display:grid; grid-template-columns:130px 1fr 34px; gap:12px; align-items:center; padding:6px 0}
+  .pname{font-size:13px; font-weight:600; color:var(--ink); text-align:right}
+  .pbar{display:flex; height:16px; border-radius:4px; overflow:hidden; background:#EFEDE7}
+  .pbar span{display:block; height:100%}
+  .pnum{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:var(--ink-2)}
+
+  .foot{margin-top:40px; border-top:1px solid var(--hair-2); padding-top:16px; font-size:12px; color:var(--ink-3);
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center}
+  .foot b{color:var(--ink-2)}
+  .resetbtn{font:inherit; font-size:12px; color:var(--stop); background:none; border:1px solid #E4A79F;
+    border-radius:7px; padding:6px 12px; cursor:pointer}
+  .resetbtn:hover{background:var(--stop-soft)}
+
+
+  .gtrack .prev{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.55}
+  .gtrack .prev::after{content:attr(data-lb); position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+    font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--ink-3); white-space:nowrap}
+  .gdelta{font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; margin-left:8px; white-space:nowrap}
+  .gdelta.up{color:var(--go)} .gdelta.down{color:var(--stop)} .gdelta.flat{color:var(--ink-3)}
+
+  @media (max-width:840px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .grid{grid-template-columns:1fr}
+    .shead .note{display:none}
+    .arow{grid-template-columns:30px 1fr; }
+    .aedit{grid-column:1 / -1; flex-direction:row}
+    .aedit > div{flex:1}
+    .prow{grid-template-columns:96px 1fr 30px}
+    .pname{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){ .gfill{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="brandrow">
+      <span class="tag-psi">GRUPO PSI</span>
+      <span class="kicker">Plano de Ação · Painel Editável · Base: ata 03/08/2026</span>
+    </div>
+    <h1>Acompanhamento por <span class="accentword">Setores</span></h1>
+    <p class="subline">Prazos e situações editáveis pela equipe, direto na tabela 5W2H. A barra mostra o avanço de hoje; o traço marca onde estava na reunião de 28/07. O % muda sozinho quando você troca a situação de uma ação.</p>
+
+    <div class="editorbar">
+      <label for="who">Seu nome</label>
+      <input id="who" type="text" placeholder="ex.: Nelson" maxlength="30">
+      <span class="savestate" id="savestate">—</span>
+      <span class="sharednote">⚠ As edições feitas aqui são <b>compartilhadas</b>: todos que abrirem este painel veem os mesmos prazos e situações.</span>
+    </div>
+    <div class="banner" id="banner">Este painel está em <b>modo local</b>: as edições funcionam, mas não serão salvas nem vistas por outras pessoas. Para ativar o modo compartilhado, configure a Planilha Google (instruções que acompanham este arquivo) e cole a URL do Apps Script na linha <code>API_URL</code> no início do código — ou acrescente <code>?api=URL</code> ao link.</div>
+
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <div class="controls">
+    <div class="chips" id="chips">
+      <span class="chip active" data-f="tudo"><span class="cdot"></span>Tudo</span>
+      <span class="chip" data-f="concluido"><span class="cdot"></span>Concluído</span>
+      <span class="chip" data-f="andamento"><span class="cdot"></span>Em andamento</span>
+      <span class="chip" data-f="pendente"><span class="cdot"></span>Pendente / não iniciado</span>
+      <span class="chip" data-f="urgente"><span class="cdot"></span>Urgente</span>
+      <span class="chip" data-f="diretoria"><span class="cdot"></span>Diretoria</span>
+      <span class="chip" data-f="editado"><span class="cdot"></span>Alterados</span>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Buscar ação, responsável…"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="shead" style="margin-top:32px">
+    <span class="code">CARGA</span>
+    <h2>Ações abertas por responsável</h2>
+    <span class="note">Concluídas não contam; cada pessoa citada conta em todas as suas ações</span>
+  </div>
+  <div class="people" id="people"></div>
+
+  <footer class="foot">
+    <span><b>Fonte:</b> plano de ação 5W2H da ata de 03/08/2026 (consolidado 28/07 + 03/08) · Elaboração <b>Marcos · MP Consultoria</b></span>
+    <span><button class="resetbtn" id="backupbtn" style="color:var(--ink-2);border-color:var(--hair-2)">Baixar backup (JSON)</button> <button class="resetbtn" id="resetbtn">Restaurar valores da ata</button></span>
+  </footer>
+</div>
+
+<script>
+/* ================= DADOS (gerados da ata ajustada) ================= */
+const BASE = [{"n": 2, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Regularizar SPDA / licenciamento (CETESB)", "como": "Corrigir a documentação — ter o sistema, não só o relatório com pendências; status semanal com o Nelson", "porque": "Cumprir a exigência e destravar a renovação", "resp": "Márcio / Nelson / Paulo / Felipe", "quando": "Sexta-feira", "sit": "Em andamento", "obs": "Devolutiva prevista para sexta", "origem": "28/07 ↺"}, {"n": 3, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Executar drenagem Sul", "como": "Canaleta de 80, caixas de jusante para montante, alinhada com MGA", "porque": "Pré-requisito: sem o Sul, a CETESB não libera o Norte", "resp": "Alcides / Márcio", "quando": "Antes da visita", "sit": "A iniciar", "obs": "", "origem": "28/07"}, {"n": 4, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Executar drenagem Norte", "como": "À risca do projeto; no interno, canaleta de 80 (bancos pequenos)", "porque": "Exigência da CETESB; demonstrar organização na visita", "resp": "Alcides / Márcio", "quando": "Antes da visita", "sit": "A iniciar", "obs": "Trechos longos sem contenção", "origem": "28/07"}, {"n": 5, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Bota-fora Sul — iniciar caixas", "como": "Canaleta de 80, jusante → montante; corte de árvores e limpeza para as obras civis", "porque": "Regularizar a drenagem de campo", "resp": "Alcides / Márcio / Nelson", "quando": "—", "sit": "Em andamento", "obs": "Limpeza em curso", "origem": "28/07 ↺"}, {"n": 6, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Valeta/caixa no ponto do cabo rompido", "como": "Abrir valeta, tubo de grande diâmetro, caixa com grade e boa caída", "porque": "Eliminar a valeta formada e evitar entupimento", "resp": "Alcides / Márcio", "quando": "—", "sit": "A definir", "obs": "", "origem": "28/07"}, {"n": 7, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Fotos do simulado de emergência", "como": "Localizar e enviar as fotos do simulado realizado", "porque": "Evidência para a exigência de brigada e rota de fuga", "resp": "Márcio / Segurança", "quando": "Curto", "sit": "Pendente", "obs": "", "origem": "28/07"}, {"n": 8, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Apoio do Luiz Rabaneda", "como": "Aceitar a ida dele à Pedreira para o levantamento com a equipe", "porque": "Qualidade do levantamento, dado o nível de exigência", "resp": "Nelson / Márcio", "quando": "—", "sit": "A confirmar", "obs": "17 anos de CETESB", "origem": "28/07"}, {"n": 9, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Planta baixa — localizar e digitalizar", "como": "Localizar os arquivos com o Valdir e digitalizar", "porque": "Andamento administrativo e operacional", "resp": "Felipe / Valdir", "quando": "—", "sit": "A iniciar", "obs": "", "origem": "28/07"}, {"n": 10, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "Databook — gestão documental", "como": "Implantar o sistema, organizar os documentos de todos os setores e definir o responsável", "porque": "Gestão documental centralizada, não dependente de indivíduo", "resp": "Nelson / Márcio", "quando": "—", "sit": "Em andamento", "obs": "MGR atua; equipe interna assume o controle", "origem": "28/07 ↺"}, {"n": 44, "setor": "AMB", "setorNome": "Licenciamento ambiental e CETESB", "item": "MGA — questionamentos pendentes", "como": "Cobrar a resposta aos questionamentos", "porque": "Fechar as exigências ambientais", "resp": "Marcio", "quando": "—", "sit": "Pendente", "obs": "", "origem": "03/08"}, {"n": 11, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Comissionamento dos aquecedores", "como": "Comissionar o último aquecedor; o 2º entra após a remoção dos tanques horizontais", "porque": "Entrar em operação com 140 t de estoque", "resp": "Marcos / Nelson / Alcides", "quando": "17/08", "sit": "Em andamento", "obs": "", "origem": "28/07 ↺"}, {"n": 12, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Telhado do galpão (~1,5 m)", "como": "Remoção de telhados + guindaste (em planejamento)", "porque": "Comportar equipamento mais alto e movimentar com segurança", "resp": "Nelson / Marcos", "quando": "—", "sit": "OK", "obs": "Espaço e segurança em avaliação", "origem": "28/07 ↺"}, {"n": 13, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Guindaste + munck para instalação", "como": "Mobilizar guindaste e munck", "porque": "Instalar galpão e tanques", "resp": "Nelson", "quando": "—", "sit": "OK", "obs": "", "origem": "28/07"}, {"n": 26, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Gestão de estoque e consumo de CAP", "como": "Regra de permanência ~30 dias + multa (a definir); controle de consumo em planejamento", "porque": "Evitar prejuízo com CAP parado e com a valorização do produto", "resp": "Nelson / Wilson/Diretoria", "quando": "—", "sit": "Em andamento", "obs": "", "origem": "28/07 ↺"}, {"n": 28, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Automação das válvulas de 3 vias", "como": "Fechar projeto e implementação com o Thiago (Esfera); familiarizar a equipe com o sistema", "porque": "Controle confiável do sistema de aquecimento", "resp": "Paulo / Marcos/Nelson", "quando": "—", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 29, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Contrato preventivo da automação", "como": "Firmar contrato anual de manutenção e suporte", "porque": "Garantir continuidade e suporte ao sistema", "resp": "Nelson/Felipe", "quando": "—", "sit": "A iniciar", "obs": "", "origem": "03/08"}, {"n": 30, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Preventiva das válvulas (gás)", "como": "Manutenção especializada; limpeza no mínimo a cada 6 meses", "porque": "O sistema inteligente depende da confiabilidade das válvulas", "resp": "Nelson /  Felipe", "quando": "Semestral", "sit": "A programar", "obs": "", "origem": "03/08"}, {"n": 31, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Configuração final dos tanques", "como": "", "porque": "Capacidade de estoque e exigências das concessionárias", "resp": "Marcos / Diretoria", "quando": "—", "sit": "Concluído", "obs": "", "origem": "03/08"}, {"n": 32, "setor": "CAP", "setorNome": "Tanques, aquecedores e automação", "item": "Base civil dos tanques", "como": "Executar a base no 2º semestre", "porque": "Suportar a configuração definitiva", "resp": "Nelson / Alcides", "quando": "01/09", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 24, "setor": "USI", "setorNome": "Usina de asfalto e laboratório", "item": "Ensaio de azul de metileno", "como": "Adquirir produtos químicos ou fazer em laboratório externo.", "porque": "Ensaio obrigatório e evidenciado; CCR e concessionárias exigem", "resp": "Alcides / Paulo", "quando": "17/09", "sit": "Pendente", "obs": "Sem a evidência, o cliente não libera", "origem": "28/07"}, {"n": 25, "setor": "USI", "setorNome": "Usina de asfalto e laboratório", "item": "Viscosímetro Brookfield + forno", "como": "Providenciar orçamento; retomar o forno de ignição (NCAT)", "porque": "Capacidade de ensaios de asfalto", "resp": "Alcides / Paulo", "quando": "17/09", "sit": "Pendente", "obs": "", "origem": "28/07"}, {"n": 33, "setor": "USI", "setorNome": "Usina de asfalto e laboratório", "item": "Upgrade da usina", "como": "Estudo técnico e decisão de investimento", "porque": "", "resp": "Diretoria / Marcos", "quando": "10/08", "sit": "Concluído", "obs": "", "origem": "03/08"}, {"n": 34, "setor": "USI", "setorNome": "Usina de asfalto e laboratório", "item": "Reengenharia do laboratório", "como": "Equipamentos + pessoal para ensaios críticos (ex.: durabilidade); fiscalização interna", "porque": "Reduzir dependência de labs externos; agilidade e valor", "resp": "Alcides/ Nelson/Wilson", "quando": "—", "sit": "Em análise", "obs": "Retomar o pioneirismo da PSI", "origem": "03/08"}, {"n": 14, "setor": "CRÍT", "setorNome": "Equipamentos críticos e peças", "item": "Levantamento de itens críticos + priorização 1–5", "como": "Classificar cada item (crítico x não; histórico de falhas) e priorizar", "porque": "Disponibilidade e menos paradas longas", "resp": "Felipe", "quando": "Próxima reunião", "sit": "Em andamento", "obs": "~18 transformadores sem reserva", "origem": "28/07 ↺"}, {"n": 15, "setor": "CRÍT", "setorNome": "Equipamentos críticos e peças", "item": "Orçamento dos itens críticos", "como": "Elaborar o orçamento a partir do levantamento", "porque": "Subsidiar a decisão da diretoria", "resp": "Felipe / Marcos / Paulo", "quando": "Após levantamento", "sit": "A iniciar", "obs": "", "origem": "28/07"}, {"n": 16, "setor": "CRÍT", "setorNome": "Equipamentos críticos e peças", "item": "Filtros da perfuratriz", "como": "Verificar prazo e pedido correto; contatar o fornecedor", "porque": "Filtro em uso venceu; a máquina exige dois", "resp": "Paulo/Márcio", "quando": "10/08", "sit": "Pendente", "obs": "Pistões hidráulicos pendentes", "origem": "28/07"}, {"n": 17, "setor": "CRÍT", "setorNome": "Equipamentos críticos e peças", "item": "Liberação de compra de peças", "como": "Confirmar a liberação da lista (máq. nova/reformada)", "porque": "Evitar parada por estouro de cartucho/rolamento", "resp": "Paulo/Márcio", "quando": "—", "sit": "A confirmar", "obs": "", "origem": "28/07"}, {"n": 18, "setor": "CRÍT", "setorNome": "Equipamentos críticos e peças", "item": "Prioridades com a diretoria", "como": "Alinhar com Júnior/Fábio antes de reformar/comprar", "porque": "Decisão de risco formal e compartilhada", "resp": "Márcio", "quando": "—", "sit": "Pendente", "obs": "Kit da perfuratriz ~R$300 mil; ref. ISO", "origem": "28/07"}, {"n": 19, "setor": "FRT", "setorNome": "Frota de apoio", "item": "Paliativo do munck azul para venda", "como": "Daniel executa o paliativo para deixá-lo vendável (não recuperar 100%)", "porque": "Cortar custo de aluguel; equipamento parado", "resp": "Márcio / Paulo", "quando": "10/08", "sit": "A iniciar", "obs": "Risco jurídico na venda; não ir sozinho", "origem": "28/07"}, {"n": 20, "setor": "FRT", "setorNome": "Frota de apoio", "item": "Munck adequado / lanças (Luman)", "como": "Avaliar munck traçado + 2 lanças automáticas", "porque": "Atender os serviços com segurança e eficiência", "resp": "Márcio / Marcos / Paulo", "quando": "—", "sit": "Em análise", "obs": "Acesso exige caminhão traçado", "origem": "28/07"}, {"n": 41, "setor": "FRT", "setorNome": "Frota de apoio", "item": "Caminhão amarelo / elétrico", "como": "Avaliar troca por 8x4 para teste vs melhoria da caçamba; solicitar documentação do elétrico", "porque": "Eficiência e custo do transporte", "resp": "Marcos / Márcio", "quando": "—", "sit": "Em análise", "obs": "Negociar recompra com fornecedores", "origem": "03/08"}, {"n": 21, "setor": "MNT", "setorNome": "Manutenção britagem e usina", "item": "Cartucho do cone", "como": "Providenciar o orçamento", "porque": "Manutenção programada do britador cônico", "resp": "Luís Caraça / Paulo", "quando": "—", "sit": "Pendente", "obs": "", "origem": "28/07"}, {"n": 22, "setor": "MNT", "setorNome": "Manutenção britagem e usina", "item": "Rolamentos NSK (FEI)", "como": "E-mail solicitando a liberação para retirada e avaliação", "porque": "Reforma com garantia de novo por ~metade do preço", "resp": "Luís Caraça / Paulo", "quando": "—", "sit": "Pendente", "obs": "", "origem": "28/07"}, {"n": 23, "setor": "MNT", "setorNome": "Manutenção britagem e usina", "item": "Compressor GA-75 + rodízio", "como": "Concluir a reforma; novo em produção, antigo na manutenção", "porque": "Ar comprimido confiável", "resp": "Luís Caraça", "quando": "—", "sit": "Em andamento", "obs": "Rolamento 150/120 ~R$300 mil (confirmar)", "origem": "28/07"}, {"n": 42, "setor": "MNT", "setorNome": "Manutenção britagem e usina", "item": "Fornecedores alternativos de peças", "como": "Pesquisar e qualificar fabricantes locais (~metade do preço)", "porque": "Reduzir custo mantendo qualidade", "resp": "Paulo", "quando": "—", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 43, "setor": "MNT", "setorNome": "Manutenção britagem e usina", "item": "Drenos automáticos + ionização", "como": "Instalar drenos; ajustar a ionização; preventiva anual", "porque": "Confiabilidade e menos limpeza", "resp": "Nelson / Luís Caraça", "quando": "—", "sit": "Em andamento", "obs": "Equipe + suporte externo", "origem": "03/08"}, {"n": 35, "setor": "LOG", "setorNome": "Produção e logística", "item": "Peneiras 2 e 3 + peneirão", "como": "Modificar as malhas; ajustar acessos; testes de validação", "porque": "Granulometria da brita; equilíbrio produção × qualidade", "resp": "Nelson / Wilson", "quando": "—", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 36, "setor": "LOG", "setorNome": "Produção e logística", "item": "Controle de consumo de CAP e gás", "como": "Bateladas semanais e medições no start-up do Alcides", "porque": "Alinhar consumo à produção real", "resp": "Alcides / Marcos", "quando": "Semanal", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 37, "setor": "LOG", "setorNome": "Produção e logística", "item": "Integração vendas ↔ estoque", "como": "Sistema web em desenvolvimento", "porque": "Visibilidade e controle do estoque", "resp": "Marcos", "quando": "—", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 46, "setor": "LOG", "setorNome": "Produção e logística", "item": "Desaeração e temperatura noturna", "como": "Acompanhar desaeração e temperatura segura à noite", "porque": "Segurança operacional dos tanques", "resp": "Felipe", "quando": "Recorrente", "sit": "Em andamento", "obs": "", "origem": "03/08"}, {"n": 38, "setor": "ESG", "setorNome": "Sustentabilidade e água de reuso", "item": "Água de reuso", "como": "Orçar a ETA; avaliar alternativas externas; revisar o projeto antigo (~15 anos)", "porque": "Sustentabilidade e exigências; investimento > R$200 mil", "resp": "Paulo / Marcos", "quando": "—", "sit": "Em análise", "obs": "Comprovação de qualidade questionada", "origem": "03/08"}, {"n": 39, "setor": "ESG", "setorNome": "Sustentabilidade e água de reuso", "item": "ESG — responsável e requisitos", "como": "Definir responsável/departamento; mapear requisitos; preparar pontuação", "porque": "Sem pontuação há risco de restrição de venda e perda de contratos", "resp": "Marcos", "quando": "—", "sit": "A iniciar", "obs": "Ecovias/Ecopistas (conferir)", "origem": "03/08"}, {"n": 40, "setor": "ESG", "setorNome": "Sustentabilidade e água de reuso", "item": "Créditos de carbono", "como": "Avaliar credenciamento e relatório socioambiental", "porque": "Diferencial competitivo", "resp": "Marcos / Diretoria", "quando": "—", "sit": "Em análise", "obs": "Concorrentes já divulgam", "origem": "03/08"}, {"n": 27, "setor": "COM", "setorNome": "Comercial e mercado", "item": "Política de preço para a CCR", "como": "Rever a estratégia comercial e alinhar com a diretoria", "porque": "De 2º para 5º por preço, não por qualidade — recuperar posição", "resp": "Diretoria / Comercial", "quando": "—", "sit": "A iniciar", "obs": "Novo coordenador da CCR chegando", "origem": "28/07"}, {"n": 1, "setor": "GOV", "setorNome": "Governança", "item": "Ata + plano de ação", "como": "Consolidar da gravação; atualizar % de conclusão; validar no grupo; Márcio envia por e-mail", "porque": "Clareza, objetividade e responsabilidade nas decisões", "resp": "Marcos / Márcio", "quando": "Recorrente", "sit": "Em andamento", "obs": "", "origem": "28/07 ↺"}, {"n": 45, "setor": "GOV", "setorNome": "Governança", "item": "Planejamento estratégico do próximo ano", "como": "Estruturar a reunião (usina de solos, planta de britagem/peneiras/alimentadores, nichos de mercado, laboratório, tecnologia)", "porque": "Antecipar investimentos e direção", "resp": "Marcos / Diretoria", "quando": "Iniciar até out", "sit": "A programar", "obs": "", "origem": "03/08"}];
+
+/* ================= Régua e classes ================= */
+const MODEL = {'OK':100,'Concluído':100,'Em andamento':50,'Agendado':30,'Em análise':25,'A confirmar':20,'A iniciar':10,'A programar':10,'A definir':10,'Pendente':5};
+const STATUS_LIST = ['OK','Concluído','Em andamento','Agendado','Em análise','A confirmar','A iniciar','A programar','A definir','Pendente'];
+const CLS = s => (s==='OK'||s==='Concluído')?'go':(s==='Em andamento'||s==='Agendado')?'wait':(s==='Em análise'||s==='A confirmar')?'mid':(s==='Pendente')?'stop':'idle';
+const lvl = p => p<34?'lvl-low':(p<67?'lvl-mid':'lvl-high');
+const SETORES = [...new Map(BASE.map(a=>[a.setor,a.setorNome])).entries()];
+const ANTERIOR = {"AMB": 14, "CAP": 17, "USI": 5, "CRÍT": 10, "FRT": 18, "MNT": 20, "LOG": 0, "ESG": 0, "COM": 10, "GOV": 50}; // avanço na reunião de 28/07 (referência fixa)
+
+/* ================= Estado + storage compartilhado ================= */
+const KEY = 'psi-plano-acao-2026-08';
+let OV = {};              // overrides: {id:{q,s,by,at}}
+let hasStorage = false;
+const $save = document.getElementById('savestate');
+const setSave = (t,c)=>{ $save.textContent=t; $save.className='savestate '+(c||''); };
+
+const eff = a => {
+  const o = OV[a.n] || {};
+  return { ...a, quando: o.q ?? a.quando, sit: o.s ?? a.sit, _ed: !!(o.q!=null||o.s!=null), _by:o.by, _at:o.at };
+};
+const flags = a => {
+  const f = [];
+  const c = CLS(a.sit);
+  if (c==='go') f.push('concluido');
+  if (c==='wait') f.push('andamento');
+  if (['idle','stop'].includes(c)) f.push('pendente');
+  if ((a.quando||'').toLowerCase().includes('urgente')) f.push('urgente');
+  if ((a.resp||'').includes('Diretoria')) f.push('diretoria');
+  if (a._ed) f.push('editado');
+  return f;
+};
+
+/* ---- Backend em camadas: Claude storage -> Planilha (Apps Script) -> local ---- */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzjjeEg_Xu8q8p0d5x2tkgbuVoWidgRDNEZ4-O4ygRLxy7xo5-AeOdVmMsjf4hj8W9P-g/exec'; 
+const API = (new URLSearchParams(location.search).get('api') || API_URL || '').trim();
+let MODE = 'local'; // 'claude' | 'gas' | 'local'
+
+async function gasFetch(opts){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), 12000);
+  try {
+    const r = await fetch(API + (opts.query||''), {
+      method: opts.method||'GET',
+      headers: opts.method==='POST' ? {'Content-Type':'text/plain;charset=utf-8'} : undefined,
+      body: opts.body, signal: ctrl.signal
+    });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function loadShared(){
+  if (window.storage){
+    MODE = 'claude';
+    try {
+      const r = await window.storage.get(KEY, true);
+      if (r && r.value) OV = (JSON.parse(r.value).ov) || {};
+    } catch(e){}
+    return true;
+  }
+  if (API){
+    try {
+      const d = await gasFetch({query:'?action=load'});
+      OV = (d && d.ov) || {};
+      MODE = 'gas';
+      return true;
+    } catch(e){ MODE = 'local'; return false; }
+  }
+  return false;
+}
+let saveTimer=null;
+function scheduleSave(){
+  if (!hasStorage){ setSave('modo local — sem salvamento',''); return; }
+  setSave('salvando…','busy');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 700);
+}
+async function doSave(){
+  try {
+    if (MODE==='claude'){
+      try {
+        const r = await window.storage.get(KEY, true);
+        if (r && r.value){
+          const remote = (JSON.parse(r.value).ov)||{};
+          for (const [id,ro] of Object.entries(remote)){
+            const lo = OV[id];
+            if (!lo || (ro.at||0) > (lo.at||0)) OV[id] = ro;
+          }
+        }
+      } catch(e){}
+      await window.storage.set(KEY, JSON.stringify({ov:OV, at:Date.now()}), true);
+    } else if (MODE==='gas'){
+      const d = await gasFetch({method:'POST', body: JSON.stringify({ov:OV, at:Date.now()})});
+      if (d && d.ov) OV = d.ov; // servidor devolve o estado consolidado (merge por ação)
+    } else { setSave('modo local — sem salvamento',''); return; }
+    const h = new Date();
+    setSave('salvo ✓ '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0'),'ok');
+    render(false);
+  } catch(e){
+    setSave('erro ao salvar — tente de novo','err');
+  }
+}
+async function pollRemote(){
+  if (MODE==='local') return;
+  if (document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
+  try {
+    let remote = null;
+    if (MODE==='claude'){
+      const r = await window.storage.get(KEY, true);
+      if (r && r.value) remote = (JSON.parse(r.value).ov)||{};
+    } else {
+      const d = await gasFetch({query:'?action=load'});
+      remote = (d && d.ov) || {};
+    }
+    if (remote && JSON.stringify(remote) !== JSON.stringify(OV)){ OV = remote; render(false); }
+  } catch(e){}
+}
+
+
+function prevMark(cod){
+  const p = ANTERIOR[cod];
+  if(p==null || p<=0) return '';
+  return `<span class="prev" style="left:${p}%" data-lb="28/07"></span>`;
+}
+function deltaAnterior(cod, av){
+  const p = ANTERIOR[cod];
+  if(p==null) return '';
+  const d = av - p;
+  const k = d>0?'up':(d<0?'down':'flat');
+  const a = d>0?'▲':(d<0?'▼':'—');
+  const s = d>0?'+':'';
+  return `<span class="gdelta ${k}">${a} ${s}${d} pp</span>`;
+}
+
+/* ================= Render ================= */
+let FILTER='tudo', QUERY='';
+const openSet = new Set();
+
+function kpiHTML(rows){
+  const total = rows.length;
+  const global = Math.round(rows.reduce((s,a)=>s+(MODEL[a.sit]||0),0)/total);
+  const done = rows.filter(a=>CLS(a.sit)==='go').length;
+  const and = rows.filter(a=>CLS(a.sit)==='wait').length;
+  const pen = rows.filter(a=>['idle','stop'].includes(CLS(a.sit))).length;
+  const dir = rows.filter(a=>(a.resp||'').includes('Diretoria')).length;
+  const K = [
+    {n:total,s:'',l:'Ações no plano',c:''},
+    {n:global,s:'%',l:'Avanço global',c:'k-accent'},
+    {n:done,s:'',l:'Concluídas',c:'k-go'},
+    {n:and,s:'',l:'Em andamento',c:'k-wait'},
+    {n:pen,s:'',l:'Pendentes / não iniciadas',c:'k-stop'},
+    {n:dir,s:'',l:'Dependem da diretoria',c:'k-accent'}
+  ];
+  return K.map(k=>`<div class="kpi ${k.c}"><div class="num">${k.n}<small>${k.s}</small></div><div class="lbl">${k.l}</div></div>`).join('');
+}
+function stackHTML(items){
+  const c={go:0,wait:0,mid:0,idle:0,stop:0};
+  items.forEach(a=>c[CLS(a.sit)]++);
+  const t=items.length;
+  return `<div class="stack">${['go','wait','mid','idle','stop'].filter(k=>c[k]).map(k=>`<span class="s-${k}" style="width:${c[k]/t*100}%"></span>`).join('')}</div>
+  <div class="stackleg">
+    ${c.go?`<span><i class="s-go"></i>${c.go} concluída${c.go>1?'s':''}</span>`:''}
+    ${c.wait?`<span><i class="s-wait"></i>${c.wait} andamento</span>`:''}
+    ${c.mid?`<span><i class="s-mid"></i>${c.mid} análise</span>`:''}
+    ${c.idle?`<span><i class="s-idle"></i>${c.idle} a iniciar</span>`:''}
+    ${c.stop?`<span><i class="s-stop"></i>${c.stop} pendente</span>`:''}
+  </div>`;
+}
+function rowHTML(a){
+  const st = CLS(a.sit);
+  const opts = STATUS_LIST.map(s=>`<option ${s===a.sit?'selected':''}>${s}</option>`).join('');
+  const edited = a._ed && a._by ? `<div class="edited">✎ alterado por ${a._by}${a._at?' · '+new Date(a._at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</div>`
+               : (a._ed ? '<div class="edited">✎ alterado</div>' : '');
+  return `<div class="arow" data-flags="${flags(a).join(' ')}" data-txt="${(a.item+' '+a.como+' '+a.porque+' '+a.resp).toLowerCase()}">
+    <span class="aid">#${a.n}</span>
+    <span class="amid">
+      <span class="at">${a.item}</span>
+      ${(a.como||a.porque)?`<div class="hw">${a.como?`<b>Como</b> ${a.como}`:''}${a.como&&a.porque?' &nbsp;·&nbsp; ':''}${a.porque?`<b>Porquê</b> ${a.porque}`:''}</div>`:''}
+      <div class="ameta"><span class="owner">${a.resp}</span><span class="origem">${a.origem}</span></div>
+      ${a.obs?`<div class="obs">${a.obs}</div>`:''}
+      ${edited}
+    </span>
+    <span class="aedit">
+      <div><div class="flab">Quando</div><input type="text" value="${(a.quando||'').replace(/"/g,'&quot;')}" data-id="${a.n}" data-k="q" placeholder="—"></div>
+      <div><div class="flab">Situação</div><select data-id="${a.n}" data-k="s" class="sv-${st}">${opts}</select></div>
+    </span>
+  </div>`;
+}
+function peopleHTML(rows){
+  const CANON = {'marcio':'Márcio','marcos':'Marcos','nelson':'Nelson','paulo':'Paulo','felipe':'Felipe','filipe':'Felipe','alcides':'Alcides','wilson':'Wilson','valdir':'Valdir','luis caraca':'Luís Caraça','luís caraça':'Luís Caraça','daniel':'Daniel'};
+  const strip = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const map = {};
+  rows.filter(a=>CLS(a.sit)!=='go').forEach(a=>{
+    (a.resp||'').split('/').map(s=>s.trim()).forEach(p=>{
+      if(!p) return;
+      const k = strip(p);
+      if(['diretoria','eq. tecnica','seguranca','comercial'].includes(k)) return;
+      const name = CANON[k] || p;
+      (map[name]=map[name]||[]).push(a);
+    });
+  });
+  const entries = Object.entries(map).sort((x,y)=>y[1].length-x[1].length);
+  if(!entries.length) return '<div style="font-size:13px;color:var(--ink-3)">Todas as ações concluídas — bora comemorar.</div>';
+  const max = entries[0][1].length;
+  return entries.map(([p,items])=>{
+    const c={go:0,wait:0,mid:0,idle:0,stop:0};
+    items.forEach(a=>c[CLS(a.sit)]++);
+    return `<div class="prow"><span class="pname">${p}</span>
+      <div class="pbar" style="width:${items.length/max*100}%">${['wait','mid','idle','stop'].filter(k=>c[k]).map(k=>`<span class="s-${k}" style="width:${c[k]/items.length*100}%"></span>`).join('')}</div>
+      <span class="pnum">${items.length}</span></div>`;
+  }).join('');
+}
+function render(animate=true){
+  const rows = BASE.map(eff);
+  document.getElementById('kpis').innerHTML = kpiHTML(rows);
+  document.getElementById('grid').innerHTML = SETORES.map(([cod,nome])=>{
+    const items = rows.filter(a=>a.setor===cod);
+    const av = Math.round(items.reduce((s,a)=>s+(MODEL[a.sit]||0),0)/items.length);
+    const ticks=[25,50,75].map(t=>`<span class="tk" style="left:${t}%"></span>`).join('');
+    return `<div class="card ${openSet.has(cod)?'open':''}" data-setor="${cod}">
+      <div class="chead" data-toggle="${cod}">
+        <div class="chead-top"><span class="ccode">${cod}</span><span class="ctitle">${nome}</span>
+          <span class="ccount">${items.length} ações</span><span class="cexp">+</span></div>
+        <div class="gauge ${lvl(av)}"><div class="gtrack"><div class="gfill" style="width:${animate?0:av}%" data-w="${av}"></div>${ticks}${prevMark(cod)}</div>
+          <div class="gread">${av}<small>%</small></div>${deltaAnterior(cod, av)}</div>
+        ${stackHTML(items)}
+      </div>
+      <div class="actions">${items.map(rowHTML).join('')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('people').innerHTML = peopleHTML(rows);
+  if(animate) requestAnimationFrame(()=>document.querySelectorAll('.gfill').forEach(el=>el.style.width=el.dataset.w+'%'));
+  applyFilter();
+}
+function applyFilter(){
+  document.querySelectorAll('#grid .card').forEach(card=>{
+    let match=0;
+    card.querySelectorAll('.arow').forEach(r=>{
+      const okF = FILTER==='tudo' || (r.dataset.flags||'').split(' ').includes(FILTER);
+      const okQ = !QUERY || (r.dataset.txt||'').includes(QUERY);
+      const ok = okF && okQ;
+      r.classList.toggle('hide', !ok);
+      if(ok) match++;
+    });
+    const filtering = FILTER!=='tudo' || QUERY;
+    card.classList.toggle('dim', filtering && match===0);
+    if(filtering && match>0) card.classList.add('open');
+    if(filtering && match===0) card.classList.remove('open');
+  });
+}
+
+/* ================= Eventos ================= */
+document.getElementById('grid').addEventListener('click', e=>{
+  const h = e.target.closest('.chead'); if(!h) return;
+  if (e.target.closest('input,select')) return;
+  const cod = h.dataset.toggle;
+  openSet.has(cod) ? openSet.delete(cod) : openSet.add(cod);
+  h.parentNode.classList.toggle('open');
+});
+document.getElementById('grid').addEventListener('change', e=>{
+  const el = e.target.closest('[data-id]'); if(!el) return;
+  const id = el.dataset.id, k = el.dataset.k, v = el.value.trim();
+  const who = (document.getElementById('who').value||'').trim() || 'sem nome';
+  const base = BASE.find(a=>String(a.n)===String(id));
+  OV[id] = OV[id] || {};
+  const baseVal = k==='q' ? base.quando : base.sit;
+  if (v === baseVal) delete OV[id][k==='q'?'q':'s'];
+  else OV[id][k==='q'?'q':'s'] = v;
+  if (OV[id].q==null && OV[id].s==null) delete OV[id];
+  else { OV[id].by = who; OV[id].at = Date.now(); }
+  render(false);
+  scheduleSave();
+});
+document.getElementById('grid').addEventListener('keydown', e=>{
+  if (e.key==='Enter' && e.target.matches('input[data-id]')) e.target.blur();
+});
+document.getElementById('chips').addEventListener('click', e=>{
+  const c = e.target.closest('.chip'); if(!c) return;
+  document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active'); FILTER = c.dataset.f; applyFilter();
+});
+document.getElementById('q').addEventListener('input', e=>{ QUERY = e.target.value.trim().toLowerCase(); applyFilter(); });
+document.getElementById('resetbtn').addEventListener('click', async ()=>{
+  if(!confirm('Restaurar todos os prazos e situações para os valores da ata de 03/08? As edições da equipe serão apagadas.')) return;
+  OV = {};
+  try{
+    if (MODE==='claude') await window.storage.set(KEY, JSON.stringify({ov:{},at:Date.now()}), true);
+    else if (MODE==='gas') await gasFetch({method:'POST', body: JSON.stringify({reset:true, at:Date.now()})});
+  }catch(e){}
+  render(false); setSave('valores da ata restaurados','ok');
+});
+const whoInput = document.getElementById('who');
+whoInput.addEventListener('change', async ()=>{
+  if (MODE==='claude'){ try{ await window.storage.set('psi-editor-name', whoInput.value.trim(), false); }catch(e){} }
+});
+document.getElementById('backupbtn').addEventListener('click', ()=>{
+  const rows = BASE.map(eff).map(a=>({n:a.n, setor:a.setor, item:a.item, resp:a.resp, quando:a.quando, situacao:a.sit, alteradoPor:a._by||'', em:a._at?new Date(a._at).toLocaleString('pt-BR'):''}));
+  const blob = new Blob([JSON.stringify({exportadoEm:new Date().toLocaleString('pt-BR'), acoes:rows}, null, 2)], {type:'application/json'});
+  const u = URL.createObjectURL(blob);
+  const el = document.createElement('a'); el.href=u; el.download='psi-plano-acao-backup.json'; el.click();
+  URL.revokeObjectURL(u);
+});
+
+/* ================= Init ================= */
+(async function(){
+  const ok = await loadShared();
+  hasStorage = (MODE!=='local');
+  if (MODE==='claude'){
+    try { const n = await window.storage.get('psi-editor-name', false); if(n&&n.value) whoInput.value = n.value; } catch(e){}
+    setSave('conectado (Claude) — edições compartilhadas','ok');
+    setInterval(pollRemote, 30000);
+  } else if (MODE==='gas'){
+    setSave('conectado à planilha ✓ — edições compartilhadas','ok');
+    setInterval(pollRemote, 30000);
+  } else {
+    document.getElementById('banner').classList.add('show');
+    setSave('modo local','err');
+  }
+  render(true);
+})();
+</script>
+</body>
+</html>
